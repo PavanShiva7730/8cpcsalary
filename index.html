@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>8th CPC Salary Calculator 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream:#F8F3EC; --cream-dark:#EFE9DF; --cream-border:#E0D8CC;
+    --ink:#2C2416; --ink-light:#6B5E4E; --ink-muted:#9E9082;
+    --saffron:#D4580A; --green:#2D6A4F; --green-light:#40916C;
+    --gold:#C8941A; --blue:#1A3A5C;
+    --shadow:0 2px 12px rgba(44,36,22,.08);
+    --shadow-lg:0 8px 32px rgba(44,36,22,.12);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;font-size:15px;line-height:1.6}
+
+  /* HEADER */
+  .header{background:var(--blue);color:#fff;text-align:center}
+  .flag{display:flex;height:5px}
+  .flag span:nth-child(1){flex:1;background:#FF9933}
+  .flag span:nth-child(2){flex:1;background:#fff}
+  .flag span:nth-child(3){flex:1;background:#138808}
+  .header-inner{padding:22px 20px 20px}
+  .badge{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#FFD580;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;padding:4px 14px;border-radius:20px;margin-bottom:10px}
+  .header h1{font-family:'Playfair Display',serif;font-size:clamp(20px,5vw,30px);font-weight:700;line-height:1.2}
+  .header h1 span{color:#FFD580}
+  .header p{color:rgba(255,255,255,.6);font-size:13px;margin-top:6px}
+
+  /* LAYOUT */
+  .main{max-width:880px;margin:0 auto;padding:28px 16px 60px}
+
+  /* CARD */
+  .card{background:#fff;border:1px solid var(--cream-border);border-radius:14px;box-shadow:var(--shadow);padding:26px 26px 22px;margin-bottom:22px}
+  .card-title{font-family:'Playfair Display',serif;font-size:17px;color:var(--ink);margin-bottom:3px;display:flex;align-items:center;gap:8px}
+  .card-sub{font-size:12.5px;color:var(--ink-muted);margin-bottom:20px}
+
+  /* FORM */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+  @media(max-width:540px){.grid{grid-template-columns:1fr}}
+  .fg{display:flex;flex-direction:column;gap:5px}
+  .fg.full{grid-column:1/-1}
+  label{font-size:11.5px;font-weight:600;color:var(--ink-light);letter-spacing:.5px;text-transform:uppercase}
+  input,select{width:100%;padding:11px 13px;border:1.5px solid var(--cream-border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);background:var(--cream);outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none}
+  input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,58,92,.08);background:#fff}
+  input.err,select.err{border-color:#C0392B}
+  .em{font-size:11.5px;color:#C0392B;min-height:15px}
+
+  /* TIER */
+  .tier-toggle{display:flex;border:1.5px solid var(--cream-border);border-radius:8px;overflow:hidden;background:var(--cream)}
+  .tier-btn{flex:1;padding:9px 0;border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--ink-light);cursor:pointer;transition:all .18s;position:relative}
+  .tier-btn:not(:last-child)::after{content:'';position:absolute;right:0;top:20%;height:60%;width:1px;background:var(--cream-border)}
+  .tier-btn.active{background:var(--blue);color:#fff;font-weight:600}
+  .tier-btn .tc{display:block;font-size:20px;font-weight:700;line-height:1;margin-bottom:2px}
+  .tier-btn .tn{display:block;font-size:10px;opacity:.8}
+  .tier-info{font-size:11.5px;color:var(--ink-muted);margin-top:5px}
+
+  /* SUBMIT */
+  .calc-btn{width:100%;padding:13px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:all .2s;margin-top:8px}
+  .calc-btn:hover{background:#254a72;box-shadow:0 4px 14px rgba(26,58,92,.3)}
+  .calc-btn:active{transform:scale(.99)}
+
+  /* SAVE STATUS */
+  .ss{margin-top:14px;padding:10px 16px;border-radius:8px;font-size:13px;text-align:center;display:none}
+  .ss.ok{background:#EDFBF1;color:#1A5C3A;border:1px solid #A3D9B8}
+  .ss.err2{background:#FEF0F0;color:#C0392B;border:1px solid #F5C6C6}
+
+  /* RESULTS */
+  #results{display:none}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  #results.vis{display:block;animation:fadeUp .35s ease}
+
+  .rh{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+  .rh h2{font-family:'Playfair Display',serif;font-size:19px}
+  .rh-name{margin-left:auto;font-size:12px;color:var(--ink-muted);background:var(--cream-dark);padding:4px 12px;border-radius:20px}
+
+  /* COMPARE CARDS */
+  .cpc-row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+  @media(max-width:580px){.cpc-row2{grid-template-columns:1fr}}
+  .cc{border-radius:12px;padding:20px;border:1.5px solid transparent}
+  .cc.old{background:#F5F0FF;border-color:#C9B9F5}
+  .cc.new{background:#F0FBF5;border-color:#A3D9B8}
+  .cc-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .ctag{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:20px}
+  .old .ctag{background:#C9B9F5;color:#4A2D99}
+  .new .ctag{background:#A3D9B8;color:#1A5C3A}
+  .cnet{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;line-height:1}
+  .old .cnet{color:#4A2D99} .new .cnet{color:#1A5C3A}
+  .cnet-lbl{font-size:11px;color:var(--ink-muted);margin-top:3px}
+  .crow{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(0,0,0,.05);font-size:13px}
+  .crow:last-child{border-bottom:none}
+  .crow .l{color:var(--ink-light)}
+  .crow .v{font-weight:600;color:var(--ink)}
+  .crow .v.d{color:#C0392B}
+  .crow.gr .v{font-weight:700}
+
+  /* FITMENT */
+  .ff-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+  .fft{padding:7px 14px;border-radius:20px;border:1.5px solid var(--cream-border);background:#fff;font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:500;cursor:pointer;color:var(--ink-light);transition:all .17s}
+  .fft.active{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+  .fft .ff{font-weight:700}
+  .ff-info{font-size:12px;color:var(--ink-muted);margin-top:4px}
+
+  /* HIKE BANNER */
+  .hike{background:linear-gradient(135deg,#1A3A5C,#0D2640);border-radius:12px;padding:18px 22px;color:#fff;margin-bottom:20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .hi{text-align:center;flex:1;min-width:80px}
+  .hi-v{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:#FFD580}
+  .hi-k{font-size:11px;color:rgba(255,255,255,.6);margin-top:2px}
+
+  /* TABLE */
+  .cmp-tbl{width:100%;border-collapse:collapse;font-size:13px}
+  .cmp-tbl thead tr{background:var(--blue);color:#fff}
+  .cmp-tbl th{padding:9px 13px;text-align:left;font-size:11px;font-weight:600;letter-spacing:.4px}
+  .cmp-tbl td{padding:8px 13px;border-bottom:1px solid var(--cream-border);color:var(--ink)}
+  .cmp-tbl tr:nth-child(even) td{background:var(--cream)}
+  .cmp-tbl td:not(:first-child){font-weight:500;text-align:right}
+  .cmp-tbl td.ov{color:#4A2D99} .cmp-tbl td.nv{color:#1A5C3A;font-weight:600}
+  .cmp-tbl tfoot td{padding:10px 13px;font-weight:700;background:var(--cream-dark);border-top:2px solid var(--cream-border)}
+
+  /* CHIPS */
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .chip{background:var(--cream-dark);border:1px solid var(--cream-border);padding:4px 10px;border-radius:20px;font-size:11.5px;color:var(--ink-light)}
+  .chip strong{color:var(--ink)}
+
+  /* DISCLAIMER */
+  .disc{background:#FFFBF0;border:1px solid #F0E0B0;border-left:4px solid var(--gold);border-radius:8px;padding:14px 18px;font-size:12.5px;color:var(--ink-light);line-height:1.6}
+  .disc strong{color:var(--ink);display:block;margin-bottom:5px;font-size:13px}
+
+  /* FOOTER */
+  .footer{text-align:center;padding:18px;font-size:12px;color:var(--ink-muted);border-top:1px solid var(--cream-border);margin-top:18px}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="flag"><span></span><span></span><span></span></div>
+  <div class="header-inner">
+    <div class="badge">🇮🇳 Government Jobs</div>
+    <h1>8th CPC Salary <span>Calculator</span></h1>
+    <p>7th CPC vs 8th CPC Expected Salary Comparison &bull; 2026</p>
+  </div>
+</header>
+
+<div class="main">
+
+<!-- FORM -->
+<div class="card">
+  <div class="card-title">📋 Enter Your Details</div>
+  <div class="card-sub">Fill your info to get a personalised 7th vs 8th CPC salary breakdown</div>
+  <div class="grid">
+    <div class="fg">
+      <label>Your Name</label>
+      <input type="text" id="name" placeholder="e.g. Rahul Sharma">
+      <div class="em" id="ne"></div>
+    </div>
+    <div class="fg">
+      <label>Mobile Number</label>
+      <input type="tel" id="mobile" placeholder="10-digit mobile" maxlength="10">
+      <div class="em" id="me"></div>
+    </div>
+    <div class="fg full">
+      <label>Exam / Post Preparing For</label>
+      <select id="exam">
+        <option value="">— Select Exam / Post —</option>
+        <optgroup label="SSC Exams">
+          <option value="SSC MTS|1|18000">SSC MTS (Multi-Tasking Staff)</option>
+          <option value="SSC CHSL – LDC / JSA|2|19900">SSC CHSL – LDC / JSA</option>
+          <option value="SSC CHSL – PA / SA|4|25500">SSC CHSL – Postal / Sorting Assistant (PA/SA)</option>
+          <option value="SSC CHSL – DEO|4|25500">SSC CHSL – Data Entry Operator (DEO)</option>
+          <option value="SSC CGL – Tax Assistant|4|25500">SSC CGL – Tax Assistant (CBDT/CBIC)</option>
+          <option value="SSC CGL – Auditor / Junior Accountant|5|29200">SSC CGL – Auditor / Junior Accountant</option>
+          <option value="SSC CGL – Senior Secretariat Assistant|6|35400">SSC CGL – Senior Secretariat Assistant</option>
+          <option value="SSC CGL – Inspector (IT/Excise)|7|44900">SSC CGL – Inspector (Income Tax / Excise)</option>
+          <option value="SSC CGL – Sub-Inspector CBI / NIA|7|44900">SSC CGL – Sub-Inspector CBI / NIA</option>
+          <option value="SSC CGL – AAO|8|47600">SSC CGL – Assistant Audit Officer (AAO)</option>
+          <option value="SSC CPO – SI (CAPF / Delhi Police)|6|35400">SSC CPO – Sub-Inspector (CAPF / Delhi Police)</option>
+          <option value="SSC GD – Constable|3|21700">SSC GD – Constable (BSF/CISF/CRPF/SSB)</option>
+        </optgroup>
+        <optgroup label="UPSC Exams">
+          <option value="UPSC Civil Services – IAS / IFS / IPS|10|56100">UPSC Civil Services (IAS / IFS / IPS)</option>
+          <option value="UPSC CDS – Lieutenant|10|56100">UPSC CDS – Lieutenant (Defence)</option>
+        </optgroup>
+        <optgroup label="RRB / Railway">
+          <option value="RRB Level-1 – Group D (Trackman / Helper)|1|18000">RRB Level-1 – Group D (Trackman / Helper)</option>
+          <option value="RRB Level-2 – Trackman-cum-Helper|2|19900">RRB Level-2 – Trackman-cum-Helper</option>
+          <option value="RRB Level-3 – Technician-III|3|21700">RRB Level-3 – Technician-III</option>
+          <option value="RRB Level-4 – Technician-II|4|25500">RRB Level-4 – Technician-II</option>
+          <option value="RRB Level-5 – Technician-I|5|29200">RRB Level-5 – Technician-I</option>
+          <option value="RRB NTPC – Junior Clerk cum Typist|2|19900">RRB NTPC – Junior Clerk cum Typist</option>
+          <option value="RRB NTPC – Trains Clerk / Accounts Clerk|4|25500">RRB NTPC – Trains Clerk / Accounts Clerk</option>
+          <option value="RRB NTPC – Senior Clerk / Junior Timekeeper|5|29200">RRB NTPC – Senior Clerk / Junior Timekeeper</option>
+          <option value="RRB JE – Junior Engineer (Civil/Mech/Elec)|6|35400">RRB JE – Junior Engineer (Civil/Mech/Elec)</option>
+          <option value="RRB SSE – Senior Section Engineer|7|44900">RRB SSE – Senior Section Engineer</option>
+        </optgroup>
+        <optgroup label="Banking">
+          <option value="IBPS Clerk / State Bank Clerk|4|29200">IBPS Clerk / State Bank Clerk</option>
+          <option value="IBPS PO – Junior Management Grade-I|6|36000">IBPS PO – Junior Management Grade-I</option>
+          <option value="SBI PO – Junior Management Grade-I|6|36000">SBI PO – Junior Management Grade-I</option>
+          <option value="RBI Assistant|4|29200">RBI Assistant</option>
+          <option value="RBI Grade-B Officer|10|56100">RBI Grade-B Officer</option>
+          <option value="IBPS SO – IT / HR / Marketing Officer (Scale-I)|6|36000">IBPS SO – IT / HR / Marketing Officer (Scale-I)</option>
+          <option value="IBPS SO – Law Officer (Scale-I)|6|36000">IBPS SO – Law Officer (Scale-I)</option>
+          <option value="IBPS SO – Manager (Scale-II)|7|48170">IBPS SO – Manager (Scale-II)</option>
+          <option value="IBPS SO – Chief Manager (Scale-IV)|9|63840">IBPS SO – Chief Manager (Scale-IV)</option>
+        </optgroup>
+        <optgroup label="Defence / Armed Forces">
+          <option value="Indian Army – Soldier (Sepoy)|3|21700">Indian Army – Soldier (Sepoy)</option>
+          <option value="Indian Army – Naik|4|25500">Indian Army – Naik</option>
+          <option value="Indian Army – Havildar|5|29200">Indian Army – Havildar</option>
+          <option value="Indian Army – NCO / JCO (Technical)|6|35400">Indian Army – NCO / JCO (Technical)</option>
+          <option value="Indian Navy – Sailor (Y Group)|3|21700">Indian Navy – Sailor (Y Group)</option>
+          <option value="Indian Navy – Leading Seaman / Petty Officer (X)|4|25500">Indian Navy – Leading Seaman / PO (X Group)</option>
+          <option value="Indian Navy – Petty Officer|5|29200">Indian Navy – Petty Officer</option>
+          <option value="Indian Air Force – Group Y (Non-Tech Airmen)|3|21700">Indian Air Force – Group Y (Non-Tech Airmen)</option>
+          <option value="Indian Air Force – Group X (Tech Airmen)|4|25500">Indian Air Force – Group X (Tech Airmen)</option>
+          <option value="Indian Air Force – Corporal / Sergeant|5|29200">Indian Air Force – Corporal / Sergeant</option>
+        </optgroup>
+        <optgroup label="CAPF / Paramilitary">
+          <option value="CAPF Constable (BSF/CISF/CRPF/ITBP/SSB)|3|21700">CAPF Constable (BSF/CISF/CRPF/ITBP/SSB)</option>
+          <option value="CAPF – ASI (Assistant Sub-Inspector)|4|25500">CAPF – ASI (Assistant Sub-Inspector)</option>
+          <option value="CAPF – Sub-Inspector (Steno / General)|5|29200">CAPF – Sub-Inspector (Steno / General)</option>
+          <option value="CAPF – ASI (Technical Cadre)|6|35400">CAPF – ASI (Technical Cadre)</option>
+          <option value="IAS / IPS – All-India Services|10|56100">IAS / IPS – All-India Services</option>
+        </optgroup>
+      </select>
+      <div class="em" id="ee"></div>
+    </div>
+    <div class="fg full">
+      <label>City Tier (HRA &amp; Transport Allowance)</label>
+      <div class="tier-toggle">
+        <button class="tier-btn active" onclick="setTier('X',this)">
+          <span class="tc">X</span><span class="tn">Delhi, Mumbai, Chennai…</span>
+        </button>
+        <button class="tier-btn" onclick="setTier('Y',this)">
+          <span class="tc">Y</span><span class="tn">Jaipur, Lucknow, Bhopal…</span>
+        </button>
+        <button class="tier-btn" onclick="setTier('Z',this)">
+          <span class="tc">Z</span><span class="tn">Other cities / towns</span>
+        </button>
+      </div>
+      <div class="tier-info" id="tinfo">🏙️ Tier X — HRA 30% (7th) / 24% (8th) &bull; TPTA Transport Allowance (higher rates)</div>
+    </div>
+  </div>
+  <div style="height:14px"></div>
+  <button class="calc-btn" onclick="go()">⚡ Calculate Salary Comparison</button>
+  <div class="ss" id="ss"></div>
+</div>
+
+<!-- RESULTS -->
+<div id="results">
+
+  <div class="rh">
+    <h2>📊 Your Salary Breakdown</h2>
+    <div class="rh-name" id="rname"></div>
+  </div>
+
+  <!-- Side-by-side -->
+  <div class="cpc-row2">
+    <div class="cc old">
+      <div class="cc-hd"><span class="ctag">7th CPC — Current</span></div>
+      <div class="cnet" id="n7">—</div>
+      <div class="cnet-lbl">Net In-Hand / Month</div>
+      <div style="margin-top:12px">
+        <div class="crow"><span class="l">Basic Pay</span><span class="v" id="o-bp">—</span></div>
+        <div class="crow"><span class="l">DA (53%)</span><span class="v" id="o-da">—</span></div>
+        <div class="crow"><span class="l">HRA</span><span class="v" id="o-hr">—</span></div>
+        <div class="crow"><span class="l">Transport Allow.</span><span class="v" id="o-ta">—</span></div>
+        <div class="crow gr"><span class="l">Gross</span><span class="v" id="o-gr">—</span></div>
+        <div class="crow"><span class="l">NPS (−10%)</span><span class="v d" id="o-np">—</span></div>
+        <div class="crow"><span class="l">CGHS (−)</span><span class="v d" id="o-cg">—</span></div>
+      </div>
+    </div>
+    <div class="cc new">
+      <div class="cc-hd"><span class="ctag">8th CPC — Expected</span></div>
+      <div class="cnet" id="n8">—</div>
+      <div class="cnet-lbl">Net In-Hand / Month</div>
+      <div style="margin-top:12px">
+        <div class="crow"><span class="l">Basic Pay</span><span class="v" id="e-bp">—</span></div>
+        <div class="crow"><span class="l">DA (0% initially)</span><span class="v" id="e-da">—</span></div>
+        <div class="crow"><span class="l">HRA</span><span class="v" id="e-hr">—</span></div>
+        <div class="crow"><span class="l">Transport Allow.</span><span class="v" id="e-ta">—</span></div>
+        <div class="crow gr"><span class="l">Gross</span><span class="v" id="e-gr">—</span></div>
+        <div class="crow"><span class="l">NPS (−10%)</span><span class="v d" id="e-np">—</span></div>
+        <div class="crow"><span class="l">CGHS (−)</span><span class="v d" id="e-cg">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fitment tabs -->
+  <div class="card">
+    <div style="font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-light);margin-bottom:10px">8th CPC Fitment Factor Scenarios</div>
+    <div class="ff-tabs">
+      <button class="fft" data-ff="1.92" onclick="setFF('1.92',this)"><span class="ff">1.92×</span> Conservative</button>
+      <button class="fft active" data-ff="2.28" onclick="setFF('2.28',this)"><span class="ff">2.28×</span> Moderate ⭐</button>
+      <button class="fft" data-ff="2.57" onclick="setFF('2.57',this)"><span class="ff">2.57×</span> Optimistic</button>
+      <button class="fft" data-ff="2.86" onclick="setFF('2.86',this)"><span class="ff">2.86×</span> Maximum</button>
+    </div>
+    <div class="ff-info" id="ffi">⭐ 2.28× is the most widely cited figure in 8th CPC committee discussions.</div>
+  </div>
+
+  <!-- Hike banner -->
+  <div class="hike">
+    <div class="hi"><div class="hi-v" id="hm">—</div><div class="hi-k">Monthly Hike</div></div>
+    <div class="hi"><div class="hi-v" id="ha">—</div><div class="hi-k">Annual Hike</div></div>
+    <div class="hi"><div class="hi-v" id="hp">—</div><div class="hi-k">% Increase</div></div>
+    <div class="hi"><div class="hi-v" id="hf">2.28×</div><div class="hi-k">Fitment Factor</div></div>
+  </div>
+
+  <!-- Full table -->
+  <div class="card">
+    <div class="card-title">📑 Detailed Comparison Table</div>
+    <div class="card-sub" id="tsub">—</div>
+    <div style="overflow-x:auto">
+      <table class="cmp-tbl">
+        <thead><tr><th>Component</th><th>7th CPC (₹)</th><th>8th CPC Expected (₹)</th><th>Difference (₹)</th></tr></thead>
+        <tbody id="tb"></tbody>
+        <tfoot id="tf"></tfoot>
+      </table>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <!-- Disclaimer -->
+  <div class="disc">
+    <strong>⚠️ Important Disclaimer</strong>
+    This calculator is for <em>indicative &amp; educational purposes only</em>. The 8th Pay Commission has not officially published its final recommendations as of 2026. All 8th CPC figures (fitment factors, HRA %, DA reset, TA rates) are based on publicly available reports, committee discussions, and expert estimates. Actual salary upon implementation may differ based on official gazette notifications, department-specific rules, posting city, and other special allowances. Banking sector salaries follow IBA structure and are mapped to CPC levels only approximately. Defence salaries include additional allowances (MSP, Field Pay, RDA etc.) not captured here. This tool does not constitute financial advice. Please consult your Pay &amp; Accounts Office or official circulars for authoritative figures.
+  </div>
+
+</div><!-- /results -->
+
+<div class="footer">© 2026 · 8th CPC Salary Calculator · Based on publicly available government pay matrix data</div>
+
+</div><!-- /main -->
+
+<script>
+// ── CONSTANTS ──────────────────────────────────────────────────────────────
+
+const HRA7 = {X:.30, Y:.20, Z:.10};
+const HRA8 = {X:.24, Y:.16, Z:.08};
+
+// Transport Allowance base rates (non-TPTA | TPTA)
+// Tier X = TPTA city; Tier Y/Z = non-TPTA
+const TA = {
+  1:{n:900,t:1350}, 2:{n:900,t:1350},
+  3:{n:1800,t:3600}, 4:{n:1800,t:3600}, 5:{n:1800,t:3600},
+  6:{n:1800,t:3600}, 7:{n:1800,t:3600}, 8:{n:1800,t:3600},
+  9:{n:3600,t:7200}, 10:{n:3600,t:7200}, 11:{n:3600,t:7200}, 12:{n:3600,t:7200}
+};
+
+function cghsPremium(lvl) {
+  // Monthly CGHS deduction from employee
+  if (lvl <= 5)  return 250;
+  if (lvl === 6) return 450;
+  if (lvl <= 11) return 650;
+  return 1000;
+}
+
+const FF_NOTE = {
+  '1.92': 'Conservative estimate — reflects minimum hike scenarios discussed in media reports.',
+  '2.28': '⭐ Most widely cited recommendation across 8th CPC analysis and expert discussions.',
+  '2.57': 'Optimistic — aligns with some Pay Commission committee member proposals.',
+  '2.86': 'Maximum upper-end estimate if past DA merger patterns are applied fully.'
+};
+
+// ── STATE ──────────────────────────────────────────────────────────────────
+
+let tier = 'X';
+let ff   = '2.28';
+let last = null; // {name, mobile, examName, level, basic}
+
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx8KQJKVVVuv72MatSZv25oE0VvR_JV11WM-ccfcONYwiuVGtJuGkFHyvwCwAsm0FI/exec';
+
+// ── TIER ──────────────────────────────────────────────────────────────────
+
+function setTier(t, btn) {
+  tier = t;
+  document.querySelectorAll('.tier-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const info = {
+    X: '🏙️ Tier X — HRA 30% (7th) / 24% (8th) · TPTA Transport Allowance (higher rates)',
+    Y: '🌆 Tier Y — HRA 20% (7th) / 16% (8th) · Standard Transport Allowance',
+    Z: '🏘️ Tier Z — HRA 10% (7th) / 8% (8th) · Standard Transport Allowance'
+  };
+  document.getElementById('tinfo').textContent = info[t];
+  if (last) render();
+}
+
+// ── FITMENT ──────────────────────────────────────────────────────────────────
+
+function setFF(f, btn) {
+  ff = f;
+  document.querySelectorAll('.fft').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('ffi').textContent = FF_NOTE[f];
+  if (last) render();
+}
+
+// ── CORE CALC ──────────────────────────────────────────────────────────────
+
+function calc(basic, lvl, t, ffactor) {
+  const l = parseInt(lvl);
+  const DA7 = 0.53;
+
+  // 7th CPC
+  const b7  = basic;
+  const da7 = Math.round(b7 * DA7);
+  const hr7 = Math.round(b7 * HRA7[t]);
+  const taK = t === 'X' ? 't' : 'n';
+  const taB = TA[l] ? TA[l][taK] : 1800;
+  const ta7 = Math.round(taB * (1 + DA7));
+  const gr7 = b7 + da7 + hr7 + ta7;
+  const np7 = Math.round((b7 + da7) * 0.10);
+  const cg7 = cghsPremium(l);
+  const nt7 = gr7 - np7 - cg7;
+
+  // 8th CPC
+  const fnum = parseFloat(ffactor);
+  const b8   = Math.round(b7 * fnum);
+  const da8  = 0;
+  const hr8  = Math.round(b8 * HRA8[t]);
+  const ta8  = taB; // DA=0 so TA = base rate only
+  const gr8  = b8 + da8 + hr8 + ta8;
+  const np8  = Math.round(b8 * 0.10); // NPS on basic only (DA=0)
+  const cg8  = cghsPremium(l);
+  const nt8  = gr8 - np8 - cg8;
+
+  return {b7,da7,hr7,ta7,gr7,np7,cg7,nt7, b8,da8,hr8,ta8,gr8,np8,cg8,nt8};
+}
+
+function fmt(n) { return '₹' + Math.abs(n).toLocaleString('en-IN'); }
+
+// ── VALIDATE ──────────────────────────────────────────────────────────────────
+
+function validate() {
+  let ok = true;
+  ['ne','me','ee'].forEach(id => document.getElementById(id).textContent = '');
+  ['name','mobile','exam'].forEach(id => document.getElementById(id).classList.remove('err'));
+
+  const name = document.getElementById('name').value.trim();
+  const mob  = document.getElementById('mobile').value.trim();
+  const exam = document.getElementById('exam').value;
+
+  if (!name) { set('ne','Please enter your name.'); mark('name'); ok=false; }
+  if (!/^[6-9]\d{9}$/.test(mob)) { set('me','Enter a valid 10-digit Indian mobile number.'); mark('mobile'); ok=false; }
+  if (!exam) { set('ee','Please select an exam / post.'); mark('exam'); ok=false; }
+  return ok;
+}
+function set(id,v){ document.getElementById(id).textContent=v; }
+function mark(id){ document.getElementById(id).classList.add('err'); }
+
+// ── MAIN ──────────────────────────────────────────────────────────────────────
+
+function go() {
+  if (!validate()) return;
+  const name  = document.getElementById('name').value.trim();
+  const mob   = document.getElementById('mobile').value.trim();
+  const ev    = document.getElementById('exam').value;
+  const parts = ev.split('|');
+  last = { name, mobile: mob, examName: parts[0], level: parseInt(parts[1]), basic: parseInt(parts[2]) };
+  render();
+  save();
+}
+
+function render() {
+  const {name, examName, level, basic} = last;
+  const c = calc(basic, level, tier, ff);
+
+  // Side-by-side
+  set('n7', fmt(c.nt7)); set('n8', fmt(c.nt8));
+  set('o-bp', fmt(c.b7)); set('o-da', fmt(c.da7)); set('o-hr', fmt(c.hr7));
+  set('o-ta', fmt(c.ta7)); set('o-gr', fmt(c.gr7));
+  set('o-np', '−'+fmt(c.np7)); set('o-cg', '−'+fmt(c.cg7));
+  set('e-bp', fmt(c.b8)); set('e-da', '₹0'); set('e-hr', fmt(c.hr8));
+  set('e-ta', fmt(c.ta8)); set('e-gr', fmt(c.gr8));
+  set('e-np', '−'+fmt(c.np8)); set('e-cg', '−'+fmt(c.cg8));
+
+  // Hike
+  const hm = c.nt8 - c.nt7;
+  set('hm', fmt(hm));
+  set('ha', fmt(hm*12));
+  set('hp', ((hm/c.nt7)*100).toFixed(1)+'%');
+  set('hf', ff+'×');
+
+  // Name tag
+  set('rname', '👤 ' + name);
+
+  // Table subtitle
+  set('tsub', examName + ' · Level ' + level + ' · City Tier ' + tier + ' · Fitment ' + ff + '×');
+
+  // Table rows
+  const rows = [
+    ['Basic Pay',           c.b7, c.b8],
+    ['Dearness Allowance',  c.da7, c.da8],
+    ['House Rent Allow.',   c.hr7, c.hr8],
+    ['Transport Allow.',    c.ta7, c.ta8],
+    ['Gross Salary',        c.gr7, c.gr8],
+    ['NPS Deduction',      -c.np7,-c.np8],
+    ['CGHS Premium',       -c.cg7,-c.cg8],
+  ];
+  let tb = '';
+  rows.forEach(([lbl,v7,v8]) => {
+    const d = v8-v7;
+    const ds = d>=0?'color:#1A5C3A':'color:#C0392B';
+    const s7 = v7<0?'color:#C0392B':'';
+    const s8 = v8<0?'color:#C0392B':'';
+    tb += `<tr>
+      <td>${lbl}</td>
+      <td class="ov" style="${s7}">${v7<0?'−':''}${fmt(v7)}</td>
+      <td class="nv" style="${s8}">${v8<0?'−':''}${fmt(v8)}</td>
+      <td style="${ds}">${d>=0?'+':'−'}${fmt(d)}</td>
+    </tr>`;
+  });
+  document.getElementById('tb').innerHTML = tb;
+
+  const nd = c.nt8 - c.nt7;
+  const cs = nd>=0?'color:#1A5C3A':'color:#C0392B';
+  document.getElementById('tf').innerHTML = `<tr>
+    <td>NET IN-HAND</td><td>${fmt(c.nt7)}</td><td>${fmt(c.nt8)}</td>
+    <td style="${cs}">${nd>=0?'+':'−'}${fmt(nd)}</td>
+  </tr>`;
+
+  // Chips
+  const taType = tier==='X'?'TPTA (higher)':'Non-TPTA';
+  document.getElementById('chips').innerHTML = `
+    <div class="chip">DA: <strong>53%</strong> (7th CPC)</div>
+    <div class="chip">DA: <strong>0%</strong> on 8th CPC Day-1</div>
+    <div class="chip">HRA Tier ${tier}: <strong>${(HRA7[tier]*100)|0}%</strong> → <strong>${(HRA8[tier]*100)|0}%</strong></div>
+    <div class="chip">TA: <strong>${taType}</strong></div>
+    <div class="chip">Fitment: <strong>${ff}×</strong></div>
+    <div class="chip">NPS: <strong>10%</strong> of (Basic+DA)</div>
+    <div class="chip">Pay Level: <strong>${level}</strong></div>
+  `;
+
+  // Show results
+  const r = document.getElementById('results');
+  r.classList.add('vis');
+  r.style.display = 'block';
+  setTimeout(() => r.scrollIntoView({behavior:'smooth', block:'start'}), 60);
+}
+
+// ── SAVE TO GOOGLE SHEET ─────────────────────────────────────────────────────
+
+function save() {
+  const c = calc(last.basic, last.level, tier, ff);
+  const ss = document.getElementById('ss');
+  const p = new URLSearchParams({
+    name:   last.name,
+    mobile: last.mobile,
+    exam:   last.examName,
+    city:   'Tier ' + tier,
+    level:  last.level,
+    b7: c.b7, g7: c.gr7, n7: c.nt7,
+    b8: c.b8, n8: c.nt8
+  });
+  fetch(SCRIPT_URL + '?' + p.toString(), {method:'GET', mode:'no-cors'})
+    .then(() => { ss.className='ss ok'; ss.style.display='block'; ss.textContent='✅ Your details have been saved successfully!'; })
+    .catch(() => { ss.className='ss err2'; ss.style.display='block'; ss.textContent='⚠️ Could not save to sheet. Please check your internet connection.'; });
+}
+</script>
+</body>
+</html>
